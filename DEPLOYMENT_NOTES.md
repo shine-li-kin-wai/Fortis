@@ -48,3 +48,21 @@ Next steps:
 **What still needs work**
 - Report generation produces malformed output error
 
+### Report Generation Issue (24 December 2026)
+
+**Problem**
+- Report generation fails with "Analysis model returned malformed output"
+- Cause: Qwen3.5 2B frequently returns invalid or incomplete JSON for structured output
+
+**Attempted fixes**
+1. Improved `_parse_json_response` to handle markdown fences, trailing commas, and truncated JSON
+2. Strengthened the system prompt to require JSON-only output
+
+**Result**
+- Still fails consistently with the current model
+- Known limitation when using a small local model for structured JSON generation
+
+**Possible future improvements**
+- Use a larger model (4B/7B)
+- Change report generation to accept plain text instead of requiring JSON
+- Further prompt engineering

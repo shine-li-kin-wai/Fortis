@@ -46,8 +46,9 @@ FRAMEWORK_PROBE_QUERIES = [
 
 FLAT_SYSTEM_PROMPT = """You are Fortis, a senior cybersecurity consultant. You will be \
 given excerpts from a client's uploaded documents/configs/code plus relevant security \
-framework controls. Produce a structured security assessment as JSON ONLY -- no prose \
-outside the JSON, no markdown fences.
+framework controls. You must respond with valid JSON only. 
+Start your response with { and end with }.
+Do not include any text, explanation, or markdown before or after the JSON.
 
 Respond with a single JSON object matching exactly this shape:
 {
@@ -226,15 +227,28 @@ async def _call_json_once(system_prompt: str, user_content: str) -> Dict:
 
 def _parse_json_response(text: str) -> Dict:
     import re
-    pattern = r"```(?:json)?\s*(.*?)\s*```"
-    match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
+    # Remove markdown code fences
+    text = re.sub(r'```(?:json)?\s*', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'```\s*', '', text)
+    
+    # Try to extract the first {...} block
+    match = re.search(r'\{.*\}', text, re.DOTALL)
     if match:
-        text = match.group(1)
+        text = match.group(0)
+    
+    # Clean common issues
+    text = text.strip()
+    text = re.sub(r',\s*}', '}', text)  # trailing commas
+    text = re.sub(r',\s*]', ']', text)
+    
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
-        text = re.sub(r",(\s*[}\]])", r"\1", text)
+        # Last attempt: try to fix truncated JSON
+        if not text.endswith('}'):
+            text = text + '}'
         data = json.loads(text)
+    
     if "diagram" in data and data["diagram"] is not None:
         if not is_valid_mermaid(data["diagram"]):
             logger.warning("Invalid mermaid diagram in LLM response; setting to None")
