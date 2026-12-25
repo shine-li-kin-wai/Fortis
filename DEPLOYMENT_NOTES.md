@@ -66,3 +66,55 @@ Next steps:
 - Use a larger model (4B/7B)
 - Change report generation to accept plain text instead of requiring JSON
 - Further prompt engineering
+
+## 25 December 2026 – Enhancement Plan
+
+### Overview
+The following enhancements are planned to improve the usability and robustness of Fortis. Each enhancement will be developed, tested, and committed separately.
+
+### Enhancement 1: Improved Error Handling
+**Goal**: Provide clearer error messages when report generation fails.
+
+**Approach**:
+- Modify the error response in the report generation flow
+- Replace the generic "malformed output" message with a more informative message explaining that the current model has difficulty producing valid JSON
+
+**Expected outcome**:
+- Users receive a clearer explanation when report generation fails
+
+### Enhancement 2: Logging for Debugging
+**Goal**: Log the raw model output when JSON parsing fails.
+
+**Approach**:
+- Add logging in `_parse_json_response` or `_call_json` to record the raw text returned by the model
+- Write the raw output to the server log
+
+**Expected outcome**:
+- Easier debugging of model output issues in the future
+
+### Enhancement 3: UI Improvements
+**Goal**: Improve user feedback during long-running operations.
+
+**Approach**:
+- Add a loading indicator or status message when generating a report
+- Display "Generating report..." or similar feedback in the UI
+
+**Expected outcome**:
+- Better user experience when waiting for report generation
+
+### Enhancement 4: Document List Display
+**Goal**: Show the list of uploaded files in the current engagement.
+
+**Approach**:
+- Display the filenames of uploaded documents in the UI
+- Make it easier for users to see what documents are currently available for analysis
+
+**Expected outcome**:
+- Improved visibility of uploaded documents
+
+### Timeline
+- 26–27 Dec: Enhancement 1 (Error Handling)
+- 28–29 Dec: Enhancement 2 (Logging)
+- 30–31 Dec: Enhancement 3 (UI)
+- 1–2 Jan: Enhancement 4 (Document List)
+- 3–5 Jan: Final evaluation report
