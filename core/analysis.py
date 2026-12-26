@@ -213,7 +213,11 @@ async def _call_json(system_prompt: str, user_content: str) -> Dict:
         return await _call_json_once(system_prompt, user_content)
     except (json.JSONDecodeError, ValueError):
         logger.error("Model returned invalid JSON twice")
-        raise ValueError("Analysis model returned malformed output. Try again.")
+        raise ValueError(
+    		"Report generation failed: the model could not produce valid JSON. "
+    		"This is a known limitation of the current small model (Qwen3.5 2B). "
+    		"Try again, or use chat mode for general questions."
+	)
 
 
 async def _call_json_once(system_prompt: str, user_content: str) -> Dict:
