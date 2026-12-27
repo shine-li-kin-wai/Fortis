@@ -247,11 +247,12 @@ def _parse_json_response(text: str) -> Dict:
     
     try:
         data = json.loads(text)
-    except json.JSONDecodeError:
-        # Last attempt: try to fix truncated JSON
-        if not text.endswith('}'):
-            text = text + '}'
-        data = json.loads(text)
+    except json.JSONDecodeError as e:
+    	logger.warning("Failed to parse JSON. Raw model output (first 500 chars): %s", text[:500])
+    	# Last attempt: try to fix truncated JSON
+    	if not text.endswith('}'):
+        	text = text + '}'
+    	data = json.loads(text)
     
     if "diagram" in data and data["diagram"] is not None:
         if not is_valid_mermaid(data["diagram"]):
