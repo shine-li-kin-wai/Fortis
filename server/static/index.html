@@ -612,8 +612,12 @@ async function send() {
   }
 
   addMsg('user', text);
-  if (looksLikeReportRequest(text)) startReportProgressPoll();
+  if (looksLikeReportRequest(text)) {
+  	startReportProgressPoll();
+  	status('Generating report… this may take a few minutes');
+	} else {
   status('Thinking…');
+	}
   const bubble = addMsg('assistant', '…');
   let acc = '';
   const chat = $('chat');
