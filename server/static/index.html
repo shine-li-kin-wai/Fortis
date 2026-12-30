@@ -548,7 +548,14 @@ async function refreshFiles() {
   try {
     const detail = await api('/engagements/' + activeId);
     const files = detail.files || [];
-    $('eng-title').textContent = `${detail.client_name} — ${detail.name}` + (files.length ? `  ·  ${files.length} file(s)` : '');
+    let title = `${detail.client_name} — ${detail.name}`;
+    if (files.length) {
+      title += ` · ${files.length} file(s)`;
+      // Display file names
+      const fileNames = files.map(f => f.filename || f).join(', ');
+      title += ` (${fileNames})`;
+    }
+    $('eng-title').textContent = title;
   } catch { /* keep old title */ }
 }
 
